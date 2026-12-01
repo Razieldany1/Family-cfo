@@ -72,11 +72,12 @@ function reportBars(data,title){
 // La liquidità libera è un saldo di conto, non il saldo netto di entrate/uscite.
 // Il valore iniziale è quello riconciliato al 15/10/2026; i movimenti lo modificano una sola volta.
 const CASH_BASELINE='2026-10-15';
+function operatingAccountIds(){return state.universalProfile?state.universalProfile.accounts.filter(a=>a.role==='operating'&&a.status!=='archived').map(a=>a.id):state.accounts.filter(a=>a.id==='free').map(a=>a.id)}
 function cashFlowDelta(t){
- const n=Number(t.amount)||0;
- return (t.to==='free'?n:0)-(t.from==='free'?n:0);
+ const n=Number(t.amount)||0,ids=operatingAccountIds();
+ return (ids.includes(t.to)?n:0)-(ids.includes(t.from)?n:0);
 }
-function cashBalanceAt(date){return FamilyLedger.balanceAt(state.accounts,state.transactions,'free',date)}
+function cashBalanceAt(date){return sum(operatingAccountIds().map(id=>FamilyLedger.balanceAt(state.accounts,state.transactions,id,date)))}
 function cashSeries(period,mode){
  const today=todayLocal();
  if(mode==='daily'){
@@ -151,7 +152,7 @@ function monthDay(period,day){const [y,m]=period.split('-').map(Number);return `
 function isMatchedMonthly(period,type,category,from,to){return state.transactions.some(t=>t.date?.startsWith(period)&&t.type===type&&(category===null||t.category===category)&&(from===null||t.from===from)&&(to===null||t.to===to))}
 // v2.4.5: cash is displayed separately from the bank balance. Do not silently
 // treat it as available for bank transfers or automatic payments.
-function forecastCashBalance(){return state.accounts.some(a=>a.id==='cash')?bal('cash'):0}
+function forecastCashBalance(){return state.universalProfile?sum(state.universalProfile.accounts.filter(a=>a.role==='cash'&&a.status!=='archived').map(a=>bal(a.id))):state.accounts.some(a=>a.id==='cash')?bal('cash'):0}
 function forecastExpenseDates(period,preferred){
  const day=Math.min(28,Math.max(1,Number(preferred)||25));
  return [...new Set([5,12,19,day].sort((a,b)=>a-b))].map(d=>monthDay(period,d));
@@ -301,7 +302,7 @@ function scenarioModel(months,shock){
  const expenses=money2(sum(state.budget.map(x=>Number(x[1])||0))+Number(state.planning.annualIrregular||0)/12);
  const allocate=money2(sum(state.allocations.map(x=>Number(x[1])||0)));
  const monthly=money2(income*(shock==='adverse'?.90:1)-expenses*(shock==='adverse'?1.10:1)-allocate);
- const start=money2(bal('free')+forecastCashBalance());
+ const start=money2(cashBalanceAt('9999-12-31')+forecastCashBalance());
  const oneOff=shock==='adverse'?500:0;
  return {months,income,expenses,allocate,monthly,start,oneOff,ending:money2(start+months*monthly-oneOff),reserve:Math.max(0,Number(state.forecast.reserve)||0)};
 }
@@ -331,7 +332,7 @@ function savingMetrics(){
  const key=currentFinancial(),entries=state.transactions.filter(t=>periodMatch(t,key));
  const income=sum(entries.filter(t=>t.type==='income').map(t=>Number(t.amount)||0));
  const expense=sum(entries.filter(t=>t.type==='expense').map(t=>Number(t.amount)||0));
- const ids=['emergency','child_1','child_2'];
+ const ids=state.universalProfile?state.universalProfile.accounts.filter(a=>['reserve','dependent'].includes(a.role)).map(a=>a.id):['emergency','child_1','child_2'];
  const net=Object.fromEntries(ids.map(id=>[id,0]));
  for(const t of entries){
   if(t.type!=='transfer')continue;
