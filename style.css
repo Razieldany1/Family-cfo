@@ -232,3 +232,5 @@ button.analysis-cat{width:100%;border:1px solid #e5ecf1;background:#f9fbfc;text-
 }
 
 .planning-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.planning-links button{min-height:48px;text-align:left;white-space:normal}.cfo-expand>summary{min-height:44px;cursor:pointer}.cfo-expand>summary:focus-visible,.planning-links button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+dialog{max-width:min(420px,90vw);border:1px solid currentColor;border-radius:12px;padding:20px;background:Canvas;color:CanvasText}dialog::backdrop{background:#0008}dialog label{display:block;margin:12px 0}dialog input{width:100%;box-sizing:border-box}dialog button{min-height:44px}
