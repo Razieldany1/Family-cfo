@@ -214,7 +214,8 @@
  }
  async function encryptBackup(state,password,cryptoApi=globalThis.crypto){
   const salt=cryptoApi.getRandomValues(new Uint8Array(16)),iv=cryptoApi.getRandomValues(new Uint8Array(12)),key=await backupKey(password,salt,cryptoApi);
-  const bytes=await cryptoApi.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(state)));
+  const plain=new TextEncoder().encode(JSON.stringify(state));if(plain.length>19999984)throw Error('Backup troppo grande');
+  const bytes=await cryptoApi.subtle.encrypt({name:'AES-GCM',iv},key,plain);
   return {format:'family-cfo-encrypted',version:1,iterations:backupIterations,salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(bytes))};
  }
  async function decryptBackup(envelope,password,cryptoApi=globalThis.crypto){
