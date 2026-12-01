@@ -18,13 +18,13 @@
  const money=x=>cents(x)/100;
  const isoMonth=(year,month)=>new Date(Date.UTC(year,month-1,1)).toISOString().slice(0,7);
  function shift(period,offset){if(!/^\d{4}-\d{2}$/.test(String(period)))throw Error('Mese non valido');const [y,m]=period.split('-').map(Number);if(m<1||m>12)throw Error('Mese non valido');return isoMonth(y,m+offset);}
- function periodOf(date,mode='financial'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return '';const parsed=new Date(date+'T12:00:00Z');if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return '';const [y,m,d]=date.split('-').map(Number);if(!m||m>12||d<1||d>31)return '';return mode==='calendar'?date.slice(0,7):isoMonth(y,m+(d>=27?1:0));}
- function periodRange(period,mode='financial'){const [y,m]=period.split('-').map(Number);if(mode==='calendar'){return {start:period+'-01',end:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};}return {start:shift(period,-1)+'-27',end:period+'-26'};}
+ function periodOf(date,mode='financial',day=27){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return '';const parsed=new Date(date+'T12:00:00Z');if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return '';const [y,m,d]=date.split('-').map(Number);if(!m||m>12||d<1||d>31)return '';return mode==='calendar'?date.slice(0,7):isoMonth(y,m+(day!==1&&d>=Math.min(day,new Date(Date.UTC(y,m,0)).getUTCDate())?1:0));}
+ function periodRange(period,mode='financial',day=27){const [y,m]=period.split('-').map(Number);if(mode==='calendar'||day===1){return {start:period+'-01',end:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};}const prev=shift(period,-1),start=prev+'-'+String(Math.min(day,new Date(Date.UTC(y,m-1,0)).getUTCDate())).padStart(2,'0'),end=new Date(Date.UTC(y,m-1,Math.min(day,new Date(Date.UTC(y,m,0)).getUTCDate())-1)).toISOString().slice(0,10);return {start,end};}
  function category(t){return String(t.category||'').trim()||'Senza categoria';}
  function normalizedNote(t){return String(t.note||'').toLocaleLowerCase('it').trim().replace(/\s+/g,' ').replace(/[^\p{L}\p{N} ]/gu,'');}
  function macroFor(name,custom){if(custom&&MACROS.includes(custom[name]))return custom[name];for(const [pattern,macro] of EXPENSE_HINTS)if(pattern.test(name))return macro;return 'Altre spese';}
  function rowsFor(state,period,mode,type){
-  return (state.transactions||[]).filter(t=>periodOf(t.date,mode)===period&&(!type||t.type===type)).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  return (state.transactions||[]).filter(t=>periodOf(t.date,mode,state.universalProfile?.cycleDay??27)===period&&(!type||t.type===type)).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  }
  function summarize(state,period,mode='financial'){
   const rows=rowsFor(state,period,mode),result={period,mode,rows,byCategory:{},byMacro:{},income:0,expense:0,transfer:0,saved:0,saveIn:0,saveOut:0,unclassified:0,counts:{income:0,expense:0,transfer:0}};
@@ -67,14 +67,14 @@
  function recurring(state,period,mode='financial'){
   const start=shift(period,-11),byKey=new Map();
   for(const t of state.transactions||[]){
-   const p=periodOf(t.date,mode);if(t.type!=='expense'||p<start||p>period)continue;
+   const p=periodOf(t.date,mode,state.universalProfile?.cycleDay??27);if(t.type!=='expense'||p<start||p>period)continue;
    const note=normalizedNote(t);if(note.length<4)continue;
    const key=category(t).toLowerCase()+'|'+note,arr=byKey.get(key)||[];arr.push(t);byKey.set(key,arr);
   }
-  return [...byKey.values()].filter(arr=>new Set(arr.map(t=>periodOf(t.date,mode))).size>=3).map(arr=>{
+  return [...byKey.values()].filter(arr=>new Set(arr.map(t=>periodOf(t.date,mode,state.universalProfile?.cycleDay??27))).size>=3).map(arr=>{
    const avg=arr.reduce((n,t)=>n+cents(t.amount),0)/arr.length/100;
    const stable=arr.every(t=>Math.abs(Number(t.amount)-avg)<=Math.max(2,avg*.35));
-   return {category:category(arr[0]),note:arr[0].note,instances:arr.length,months:new Set(arr.map(t=>periodOf(t.date,mode))).size,average:money(avg),stable};
+   return {category:category(arr[0]),note:arr[0].note,instances:arr.length,months:new Set(arr.map(t=>periodOf(t.date,mode,state.universalProfile?.cycleDay??27))).size,average:money(avg),stable};
   }).sort((a,b)=>b.months-a.months||b.average-a.average);
  }
  function suggestion(transactions,t){
@@ -91,7 +91,7 @@
    let allocated=0;
    if(a&&/^\d{4}-\d{2}$/.test(a.start)&&Number.isInteger(a.months)&&a.months>=2&&a.months<=36){
     for(let i=0;i<a.months;i++){if(shift(a.start,i)!==period)continue;allocated=Math.floor(value/a.months)+(i<value%a.months?1:0);break;}
-   }else if(periodOf(t.date,mode)===period)allocated=value;
+   }else if(periodOf(t.date,mode,state.universalProfile?.cycleDay??27)===period)allocated=value;
    if(allocated){const k=category(t);out[k]=(out[k]||0)+allocated;total+=allocated;}
   }
   return {total:total/100,byCategory:Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v/100]))};
