@@ -152,7 +152,21 @@
   const target=Math.round(essentialMonthly*targetMonths),gap=Math.max(0,target-balance);
   return {target,gap,coverage:essentialMonthly>0?Math.max(0,balance)/essentialMonthly:null,completion:target>0?Math.max(0,Math.min(1,balance/target)):null,months:gap===0?0:monthlyContribution>0?Math.ceil(gap/monthlyContribution):null};
  }
- const api={financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function controlMetrics({income,expenses,essential,commitments,liquid,reserve,debtPayments=0}){
+  if(![income,expenses,essential,commitments,liquid,reserve,debtPayments].every(Number.isSafeInteger)||[income,expenses,essential,commitments,reserve,debtPayments].some(v=>v<0))throw Error('Parametri non validi');
+  return {margin:income-expenses,plannedMargin:income-essential-commitments-debtPayments,savingsRate:income>0?(income-expenses)/income:null,debtRatio:income>0?debtPayments/income:null,runway:essential>0?Math.max(0,liquid)/essential:null,available:Math.max(0,liquid-reserve)};
+ }
+ function stressScenario({income,essential,commitments,liquid,months,incomeLoss,expenseIncrease,shock}){
+  if(![income,essential,commitments,liquid,months,incomeLoss,expenseIncrease,shock].every(Number.isFinite)||income<0||essential<0||commitments<0||!Number.isInteger(months)||months<1||months>60||incomeLoss<0||incomeLoss>100||expenseIncrease<0||shock<0)throw Error('Scenario non valido');
+  const monthly=Math.round(income*(1-incomeLoss/100))-Math.round(essential*(1+expenseIncrease/100))-commitments;
+  const opening=liquid-shock,closing=opening+monthly*months,minimum=Math.min(opening,closing);
+  return {monthly,opening,closing,minimum,shortfall:Math.max(0,-minimum),monthsCovered:opening<0?0:monthly<0?Math.floor(opening/-monthly):null};
+ }
+ function recordPositionSnapshot(profile,date,position){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||!['financialAssets','realAssets','liabilities','dependentAssets','netWorth'].every(k=>Number.isSafeInteger(position[k])))throw Error('Rilevazione non valida');
+  profile.positionHistory=[...(profile.positionHistory||[]).filter(x=>x.date!==date),{date,...position}].sort((a,b)=>a.date.localeCompare(b.date));
+ }
+ const api={controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
