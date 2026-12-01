@@ -75,6 +75,21 @@
   }
   return result;
  }
+ function setAccountRole(profile,id,role){
+  if(!['operating','reserve','dependent','cash','other'].includes(role))throw Error('Finalità non valida');
+  const a=profile.accounts.find(x=>x.id===id);
+  if(!a)throw Error('Conto inesistente');
+  a.role=role;
+ }
+ function roleBalances(profile,balances){
+  const out={operating:0,reserve:0,dependent:0,cash:0,other:0};
+  for(const a of profile.accounts){
+   const v=balances[a.id];if(!Number.isSafeInteger(v))throw Error('Saldo non valido');
+   const role=Object.prototype.hasOwnProperty.call(out,a.role)?a.role:'other';
+   out[role]+=v;
+  }
+  return out;
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -117,7 +132,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
