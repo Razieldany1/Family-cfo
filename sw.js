@@ -1,6 +1,6 @@
 // v2.4.5.1: network-first for online updates, offline cache fallback.
-const CACHE='family-cfo-v3-5-0-r2';
-const FILES=['./','./index.html','./style.css?v=3500','./app.js?v=3500','./js/ledger.js?v=3500','./js/forecast.js?v=3500','./js/migration.js?v=3500','./js/analytics.js?v=3500','./js/analysis-ui.js?v=3500','./js/profile.js?v=3500','./manifest.webmanifest','./icon.svg'];
+const CACHE='family-cfo-v4-0-0-rc1';
+const FILES=['./','./index.html','./style.css?v=4000','./app.js?v=4000','./js/ledger.js?v=4000','./js/forecast.js?v=4000','./js/migration.js?v=4000','./js/analytics.js?v=4000','./js/analysis-ui.js?v=4000','./js/profile.js?v=4000','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
  
