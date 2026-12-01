@@ -179,12 +179,13 @@ function forecastEvents(start,end){
  const first=start.slice(0,7),last=end.slice(0,7);let [y,m]=first.split('-').map(Number);
  while(`${y}-${String(m).padStart(2,'0')}`<=last){
   const period=`${y}-${String(m).padStart(2,'0')}`;
-  if(f.salaryEnabled&&primary){
+  if(f.salaryEnabled&&primary&&!profile?.customIncomeEnabled){
    const special=period==='2026-12'&&f.december2026BonusEnabled;
    for(const event of FamilyForecast.incomeEvents(period,legacyTx,{salaryEnabled:true,salary:state.incomeMonthly,salaryDay:f.salaryDay,decemberBonusEnabled:f.december2026BonusEnabled,decemberBonus:f.december2026BonusNet,decemberPayDay:f.december2026PayDay,allowanceEnabled:false}))add({...event,to:primary});
   }
-  if(f.allowanceEnabled&&primary)for(const event of FamilyForecast.incomeEvents(period,legacyTx,{salaryEnabled:false,allowanceEnabled:true,allowance:state.planning?.allowance,allowanceDate:allowanceForecastDate(period,f)}))add({...event,to:primary});
+  if(f.allowanceEnabled&&primary&&!profile?.customIncomeEnabled)for(const event of FamilyForecast.incomeEvents(period,legacyTx,{salaryEnabled:false,allowanceEnabled:true,allowance:state.planning?.allowance,allowanceDate:allowanceForecastDate(period,f)}))add({...event,to:primary});
 
+  if(profile?.customIncomeEnabled)for(const event of FamilyForecast.annualIncomeEvents(period,state.transactions,profile.incomeRules.filter(r=>FamilyProfile.isActiveAccount(profile,r.accountId))))add(event);
   if(f.expensesEnabled&&primary)for(const [category,monthly] of state.budget){
    // Residual budget for current month; full budget in future months. Not an extra expense on top of transactions.
    const paid=sum(state.transactions.filter(t=>t.date?.startsWith(period)&&t.type==='expense'&&t.category===category&&t.from===primary).map(t=>Number(t.amount)||0));
