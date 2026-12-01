@@ -23,6 +23,13 @@
   const end=new Date(next+'T00:00:00Z');end.setUTCDate(end.getUTCDate()-1);
   return {start:first,end:end.toISOString().slice(0,10)};
  }
+ const accountTypes=['unspecified','checking','savings','cash','investment','pension','other'];
+ function setAccountType(profile,id,type){
+  if(!accountTypes.includes(type))throw Error('Tipologia non valida');
+  const account=profile.accounts.find(a=>a.id===id);
+  if(!account)throw Error('Conto inesistente');
+  account.type=type;
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -60,7 +67,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
