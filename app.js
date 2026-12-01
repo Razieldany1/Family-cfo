@@ -373,11 +373,12 @@ function deadlineCoverage(){
  const reserved={};const rows=items.map(d=>{
   const amount=Number(d.amount),id=d.account||'free';
   // One fund may cover multiple deadlines: do not reuse the same balance.
-  const available=Math.max(0,(id==='free'?0:bal(id))-(reserved[id]||0));
+  const operational=state.universalProfile?state.universalProfile.accounts.some(a=>a.id===id&&['operating','cash'].includes(a.role)):id==='free'||id==='cash';
+  const available=Math.max(0,(operational?0:bal(id))-(reserved[id]||0));
   const covered=Math.min(amount,available);reserved[id]=(reserved[id]||0)+covered;
   return {...d,amount,covered,missing:Math.max(0,amount-covered)};
  });
- const nextPay=(()=>{const [y,m,day]=now.split('-').map(Number);return localISO(new Date(y,m-1+(day>=27?1:0),27))})();
+ const nextPay=(()=>{if(state.universalProfile?.customIncomeEnabled){const next=forecastEvents(now,datePlus(now,365)).find(e=>e.kind==='income'&&operatingAccountIds().includes(e.to));return next?.date||datePlus(now,90)}const [y,m,day]=now.split('-').map(Number),payDay=Math.max(1,Math.min(28,Number(state.forecast?.salaryDay)||27));return localISO(new Date(y,m-1+(day>=payDay?1:0),payDay))})();
  const near=rows.filter(d=>d.date<=nextPay),horizon=datePlus(now,90),quarter=rows.filter(d=>d.date<=horizon);
  const reserve=Math.max(0,Number(state.forecast?.reserve??300));
  const liquid=freeTotal(),base=Math.max(0,liquid-reserve);
