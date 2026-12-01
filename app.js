@@ -191,7 +191,12 @@ function forecastEvents(start,end){
    const remaining=Math.max(0,Number(monthly)-paid);
    if(remaining>0)for(const [i,part] of forecastExpenseSlices(period,category,remaining,start,end,f.expenseDay).entries())add({id:`expense-${period}-${category}-${i}`,date:part.date,kind:'expense',label:`Budget residuo: ${category}`,from:primary,amount:part.amount});
   }
-  if(f.allocationsEnabled&&primary==='free')for(const event of FamilyForecast.allocationEvents(period,state.accounts,state.transactions,Math.max(1,Math.min(28,Number(f.allocationDay)||28)),state.allocations))add(event);
+  if(f.allocationsEnabled&&primary){
+   const active=state.accounts.filter(a=>!profile||FamilyProfile.isActiveAccount(profile,a.id));
+   const day=Math.max(1,Math.min(28,Math.trunc(Number(f.allocationDay)||28)));
+   const planned=primary==='free'?FamilyForecast.allocationEvents(period,active,state.transactions,day,state.allocations):FamilyForecast.goalAllocationEvents(period,active,state.transactions,day,primary);
+   for(const event of planned)add(event);
+  }
   m++;if(m>12){m=1;y++}
  }
  if(f.deadlineEnabled)for(const d of state.deadlines){if(d.done||!d.date||!Number.isFinite(Number(d.amount))||Number(d.amount)<=0)continue;
