@@ -18,7 +18,7 @@
  const money=x=>cents(x)/100;
  const isoMonth=(year,month)=>new Date(Date.UTC(year,month-1,1)).toISOString().slice(0,7);
  function shift(period,offset){if(!/^\d{4}-\d{2}$/.test(String(period)))throw Error('Mese non valido');const [y,m]=period.split('-').map(Number);if(m<1||m>12)throw Error('Mese non valido');return isoMonth(y,m+offset);}
- function periodOf(date,mode='financial'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return '';const [y,m,d]=date.split('-').map(Number);if(!m||m>12||d<1||d>31)return '';return mode==='calendar'?date.slice(0,7):isoMonth(y,m+(d>=27?1:0));}
+ function periodOf(date,mode='financial'){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return '';const parsed=new Date(date+'T12:00:00Z');if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return '';const [y,m,d]=date.split('-').map(Number);if(!m||m>12||d<1||d>31)return '';return mode==='calendar'?date.slice(0,7):isoMonth(y,m+(d>=27?1:0));}
  function periodRange(period,mode='financial'){const [y,m]=period.split('-').map(Number);if(mode==='calendar'){return {start:period+'-01',end:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};}return {start:shift(period,-1)+'-27',end:period+'-26'};}
  function category(t){return String(t.category||'').trim()||'Senza categoria';}
  function normalizedNote(t){return String(t.note||'').toLocaleLowerCase('it').trim().replace(/\s+/g,' ').replace(/[^\p{L}\p{N} ]/gu,'');}
@@ -62,7 +62,7 @@
  function compare(state,period,mode='financial'){const now=summarize(state,period,mode),past=summarize(state,shift(period,-1),mode);const delta=now.expense-past.expense;return {now,past,delta,percentage:past.expense>0?delta/past.expense*100:null,comparable:past.rows.length>0};}
  function averages(state,period,mode='financial'){
   const data=series(state,period,mode,12);
-  return [3,6,12].map(months=>{const items=data.slice(-months),observed=items.filter(x=>x.hasMovements).length;return {months,observed,avgExpense:Math.round(items.reduce((s,x)=>s+cents(x.expense),0)/months)/100,totalExpense:items.reduce((s,x)=>s+x.expense,0),complete:observed===months};});
+  return [3,6,12].map(months=>{const items=data.slice(-months),observed=items.filter(x=>x.hasMovements).length;return {months,observed,avgExpense:Math.round(items.reduce((s,x)=>s+cents(x.expense),0)/months)/100,avgObservedExpense:observed?Math.round(items.reduce((s,x)=>s+cents(x.expense),0)/observed)/100:null,totalExpense:items.reduce((s,x)=>s+x.expense,0),complete:observed===months};});
  }
  function recurring(state,period,mode='financial'){
   const start=shift(period,-11),byKey=new Map();
