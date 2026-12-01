@@ -33,8 +33,8 @@ function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('fa
 function ensureV24(){if(!state.planning||typeof state.planning!=='object')state.planning={cycleDay:27,allowance:0,extraAnnual:0,annualIrregular:0,cashConfigured:false,types:{},savingGoal:12};for(const [k,v] of Object.entries({cycleDay:27,allowance:0,extraAnnual:0,annualIrregular:0,cashConfigured:false,types:{},savingGoal:12}))if(state.planning[k]===undefined)state.planning[k]=v;}
 function cycleKey(date){const [y,m,d]=date.slice(0,10).split('-').map(Number);return localISO(new Date(y,m-1,d>=27?27:-4)).slice(0,7).replace(/-(\d\d)$/,(_,mm)=>mm)}
 // The financial period is named after its ending month: 27 Oct–26 Nov = 2026-11.
-function financialKey(date){const [y,m,d]=date.slice(0,10).split('-').map(Number);return localISO(new Date(y,m-1+(d>=27?1:0),1)).slice(0,7)}
-function financialRange(period){const [y,m]=period.split('-').map(Number);return {start:localISO(new Date(y,m-2,27)),end:localISO(new Date(y,m-1,26))}}
+function financialKey(date){return FamilyProfile.periodOf(date.slice(0,10),state?.universalProfile?.cycleDay??27)}
+function financialRange(period){return FamilyProfile.periodRange(period,state?.universalProfile?.cycleDay??27)}
 function periodMatch(t,period){return !!t.date&&financialKey(t.date)===period}
 function currentFinancial(){return financialKey(todayLocal())}
 function cashAccount(){return state.accounts.find(a=>a.id==='cash')}
