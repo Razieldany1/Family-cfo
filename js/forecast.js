@@ -66,5 +66,14 @@
   }
   return {openingCents:opening,minimumCents:minimum,minDate,availableCents:Math.max(0,minimum-reserveCents),shortfallCents:Math.max(0,reserveCents-minimum),days,warnings,closingBalances:current};
  }
- const api={incomeEvents,allocationEvents,annualIncomeEvents,projectAccounts};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.FamilyForecast=api;
+ function goalAllocationEvents(period,accounts,transactions,day,sourceId){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)||!Number.isInteger(day)||day<1||day>31||!accounts.some(a=>a.id===sourceId))throw Error('Configurazione accantonamenti non valida');
+  const [y,m]=period.split('-').map(Number),date=period+'-'+String(Math.min(day,new Date(Date.UTC(y,m,0)).getUTCDate())).padStart(2,'0');
+  return accounts.filter(a=>a.id!==sourceId).map(a=>{
+   const planned=Math.max(0,money(a.goal?.monthly));
+   const paid=transactions.filter(t=>t.type==='transfer'&&t.date?.startsWith(period+'-')).reduce((n,t)=>n+(t.from===sourceId&&t.to===a.id?money(t.amount):t.to===sourceId&&t.from===a.id?-money(t.amount):0),0);
+   return {id:'goal-'+period+'-'+a.id,date,kind:'transfer',label:'Accantonamento '+a.name,from:sourceId,to:a.id,amount:Math.max(0,planned-Math.max(0,paid))/100};
+  }).filter(e=>e.amount>0);
+ }
+ const api={incomeEvents,allocationEvents,annualIncomeEvents,projectAccounts,goalAllocationEvents};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.FamilyForecast=api;
 })(typeof window!=='undefined'?window:null);
