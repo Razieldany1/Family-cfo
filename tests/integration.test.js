@@ -14,7 +14,7 @@ test('auto allocation total matches configured amount, not duplicated',()=>{
 });
 
 test('legacy backup import applies all non-destructive migrations before persisting',()=>{
- assert.match(app,/state=prepared\.state;try\{ensureGoals\(\);ensureForecast\(\);ensureInsights\(\);ensureV24\(\);ensureV3\(\);dashboard\(\);await atomicRestore\(state,previous\)/);
+ assert.match(app,/state=prepared\.state;try\{ensureGoals\(\);ensureForecast\(\);ensureInsights\(\);ensureV24\(\);ensureV3\(\);if\(!state\.universalProfile\)state=FamilyProfile\.migrateLegacy\(state\);state\.universalProfile=FamilyProfile\.syncLedger\(state\);dashboard\(\);await atomicRestore\(state,previous\)/);
 });
 test('backup validation rejects unknown account references and duplicate movement IDs',()=>{
  assert.match(app,/txIds\.has\(t\.id\)/);
@@ -41,7 +41,7 @@ test('restore render failure preserves previous state and never writes',async()=
  const source=app.slice(app.indexOf('async function restoreBackup(obj)'),app.indexOf('function valid(o)'));
  const previous={marker:'previous'},next={marker:'next'};
  let writes=0;
- const ctx=vm.createContext({state:previous,valid:()=>true,backupMapping:()=>({}),FamilyMigration:{prepare:()=>({state:next,report:{movements:0,total:0,accounts:[]}})},privacyHidden:true,confirm:()=>true,ensureGoals(){},ensureForecast(){},ensureInsights(){},ensureV24(){},ensureV3(){},dashboard(){if(ctx.state===next)throw Error('render failed')},atomicRestore:async()=>{writes++},alert(){},console});
+ const ctx=vm.createContext({state:previous,valid:()=>true,backupMapping:()=>({}),FamilyMigration:{prepare:()=>({state:next,report:{movements:0,total:0,accounts:[]}})},FamilyProfile:{migrateLegacy:s=>s,syncLedger:()=>({})},privacyHidden:true,confirm:()=>true,ensureGoals(){},ensureForecast(){},ensureInsights(){},ensureV24(){},ensureV3(){},dashboard(){if(ctx.state===next)throw Error('render failed')},atomicRestore:async()=>{writes++},alert(){},console});
  vm.runInContext(source,ctx);
  await assert.rejects(vm.runInContext('restoreBackup({})',ctx),/render failed/);
  assert.equal(ctx.state,previous);assert.equal(writes,0);
