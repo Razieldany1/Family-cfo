@@ -230,3 +230,5 @@ button.analysis-cat{width:100%;border:1px solid #e5ecf1;background:#f9fbfc;text-
  .analysis-macro button{font-size:11px;padding:10px}
  .analysis-macro button strong{font-size:11px}
 }
+
+.planning-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.planning-links button{min-height:48px;text-align:left;white-space:normal}.cfo-expand>summary{min-height:44px;cursor:pointer}.cfo-expand>summary:focus-visible,.planning-links button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
