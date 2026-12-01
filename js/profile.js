@@ -90,6 +90,15 @@
   }
   return out;
  }
+ function createStarter(mode,name=''){
+  if(!['personal','family','custom'].includes(mode))throw Error('Profilo non valido');
+  const profile=emptyProfile();
+  if(mode!=='custom'){
+   if(typeof name!=='string'||!name.trim())throw Error('Nome conto richiesto');
+   profile.accounts.push({id:'starter-operating',name:name.trim(),type:'checking',role:'operating',ownerId:null,status:'active'});
+  }
+  return profile;
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -132,7 +141,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
