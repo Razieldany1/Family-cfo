@@ -40,6 +40,15 @@
   }
   a.status=archived?'archived':'active';
  }
+ function isActiveAccount(profile,id){
+  return !!profile.accounts.find(a=>a.id===id&&a.status!=='archived');
+ }
+ function assertActiveMovement(profile,t){
+  for(const id of [t.from,t.to].filter(Boolean))if(!isActiveAccount(profile,id))throw Error('Conto archiviato o inesistente');
+  if((t.type==='expense'||t.type==='transfer')&&!t.from)throw Error('Origine mancante');
+  if((t.type==='income'||t.type==='transfer')&&!t.to)throw Error('Destinazione mancante');
+  return true;
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -77,7 +86,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
