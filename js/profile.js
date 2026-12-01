@@ -61,6 +61,20 @@
   if(summary.reservedCents>Math.max(0,balanceCents))throw Error('Liquidità insufficiente');
   profile.earmarks=next;
  }
+ function liquiditySummary(profile,balances){
+  const result={totalCents:0,reservedCents:0,freeCents:0,shortfallCents:0,unclassifiedCents:0,illiquidCents:0};
+  for(const a of profile.accounts){
+   const cents=balances[a.id];
+   if(!Number.isSafeInteger(cents))throw Error('Saldo mancante o non valido');
+   result.totalCents+=cents;
+   if(['checking','savings','cash'].includes(a.type)){
+    const x=earmarkSummary(profile,a.id,cents);
+    result.reservedCents+=x.reservedCents;result.freeCents+=x.freeCents;result.shortfallCents+=x.shortfallCents;
+   }else if(['investment','pension'].includes(a.type))result.illiquidCents+=cents;
+   else result.unclassifiedCents+=cents;
+  }
+  return result;
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -103,7 +117,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
