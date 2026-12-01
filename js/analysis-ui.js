@@ -32,10 +32,10 @@
  }
  function render(ctx){
   const a=normAnalysis(ctx.state),eng=A(),mode=a.periodMode,today=readDate();
-  if(!selectedMonth)selectedMonth=eng.periodOf(today,mode);
-  if(!/^\d{4}-\d{2}$/.test(selectedMonth))selectedMonth=eng.periodOf(today,mode);
+  if(!selectedMonth)selectedMonth=eng.periodOf(today,mode,ctx.state.universalProfile?.cycleDay??27);
+  if(!/^\d{4}-\d{2}$/.test(selectedMonth))selectedMonth=eng.periodOf(today,mode,ctx.state.universalProfile?.cycleDay??27);
   if(!selectedYear)selectedYear=selectedMonth.slice(0,4);
-  const s=eng.summarize(ctx.state,selectedMonth,mode),compare=eng.compare(ctx.state,selectedMonth,mode),range=eng.periodRange(selectedMonth,mode);
+  const s=eng.summarize(ctx.state,selectedMonth,mode),compare=eng.compare(ctx.state,selectedMonth,mode),range=eng.periodRange(selectedMonth,mode,ctx.state.universalProfile?.cycleDay??27);
   const entries=s.rows.filter(t=>activeType==='savings'?t.type==='transfer'&&['emergency','child_1','child_2'].includes(t.to)||activeType==='savings'&&t.type==='transfer'&&['emergency','child_1','child_2'].includes(t.from):t.type===activeType);
   const byCategory=sortGroups(s.byCategory).filter(g=>g.type===activeType);
   const macros=sortGroups(s.byMacro);
@@ -45,9 +45,9 @@
   const pct=n=>s.expense>0?(n/s.expense*100).toFixed(1)+'%':'—';
   const typeOptions=[['expense','Spese'],['income','Entrate'],['transfer','Trasferimenti'],['savings','Risparmio trasferito']];
   let html=makeCard('Analisi economica · v3.5',
-   '<p class="muted">Periodo predefinito: 27 → 26. Sono contabilizzati solo i movimenti registrati; i trasferimenti non costituiscono consumi. I mesi senza storico non vengono ricostruiti.</p>'+
+   '<p class="muted">Periodo finanziario configurato nelle impostazioni. Sono contabilizzati solo i movimenti registrati; i trasferimenti non costituiscono consumi. I mesi senza storico non vengono ricostruiti.</p>'+
    '<div class="analysis-controls"><div><label for="anMonth">Mese da analizzare</label><input id="anMonth" type="month" value="'+ctx.esc(selectedMonth)+'"></div>'+
-   '<div><label for="anMode">Calendario</label><select id="anMode"><option value="financial" '+(mode==='financial'?'selected':'')+'>Finanziario (27–26)</option><option value="calendar" '+(mode==='calendar'?'selected':'')+'>Solare (1–fine mese)</option></select></div></div>'+
+   '<div><label for="anMode">Calendario</label><select id="anMode"><option value="financial" '+(mode==='financial'?'selected':'')+'>Finanziario personalizzato</option><option value="calendar" '+(mode==='calendar'?'selected':'')+'>Solare (1–fine mese)</option></select></div></div>'+
    '<p class="muted">'+ctx.fmtDate(range.start)+' – '+ctx.fmtDate(range.end)+'</p>'+
    '<div class="analysis-kpis">'+
    [['Entrate registrate',s.income],['Spese effettive',s.expense],['Margine entrate − spese',s.margin],['Trasferimenti interni',s.transfer]].map(([name,value])=>'<div><small>'+ctx.esc(name)+'</small><strong>'+money(ctx,value)+'</strong></div>').join('')+'</div>'+
@@ -86,7 +86,7 @@
         '<div><label>Categoria</label><select name="category">'+selectOptions(ctx,t.type,t.category||'')+'</select></div>'+
         '<div><label>Descrizione</label><input name="note" maxlength="180" value="'+ctx.esc(t.note||'')+'"></div>'+
         (t.type==='expense'?'<div><label>Ripartizione economica (mesi)</label><input name="months" type="number" min="1" max="36" step="1" value="'+(a.accruals[t.id]?.months||1)+'"></div>'+
-        '<div><label>Primo mese di competenza</label><input name="start" type="month" value="'+ctx.esc(a.accruals[t.id]?.start||eng.periodOf(t.date,mode))+'"></div>':'')+
+        '<div><label>Primo mese di competenza</label><input name="start" type="month" value="'+ctx.esc(a.accruals[t.id]?.start||eng.periodOf(t.date,mode,ctx.state.universalProfile?.cycleDay??27))+'"></div>':'')+
         '</div><button class="primary" type="submit">Salva modifica</button><p class="muted">Una ripartizione modifica solo il report di competenza, non il pagamento né il saldo. Cambiare data o importo modifica il registro contabile.</p></form>':'')+'</div>').join('')+
        '<button type="button" id="anCloseCategory">Torna alle categorie</button>')+'</div>';
     }
@@ -175,7 +175,7 @@
  function bind(ctx,cats){
   const eng=A(),a=ctx.state.analysis;
   byId('anMonth').onchange=e=>{if(!/^\d{4}-\d{2}$/.test(e.target.value))return;selectedMonth=e.target.value;selectedCategory='';editing='';render(ctx);};
-  byId('anMode').onchange=async e=>{a.periodMode=e.target.value==='calendar'?'calendar':'financial';selectedMonth=eng.periodOf(readDate(),a.periodMode);selectedCategory='';selectedMacro='';editing='';await ctx.save();render(ctx);};
+  byId('anMode').onchange=async e=>{a.periodMode=e.target.value==='calendar'?'calendar':'financial';selectedMonth=eng.periodOf(readDate(),a.periodMode,ctx.state.universalProfile?.cycleDay??27);selectedCategory='';selectedMacro='';editing='';await ctx.save();render(ctx);};
   byId('anYear').onchange=e=>{const n=Number(e.target.value);if(n>=2000&&n<=2100){selectedYear=String(n);render(ctx);}};
   byId('anExport').onclick=()=>exportCsv(ctx,selectedMonth,a.periodMode);
   byId('anNewMove').onclick=()=>ctx.setTab('movements');
