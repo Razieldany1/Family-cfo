@@ -166,7 +166,12 @@
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||!['financialAssets','realAssets','liabilities','dependentAssets','netWorth'].every(k=>Number.isSafeInteger(position[k])))throw Error('Rilevazione non valida');
   profile.positionHistory=[...(profile.positionHistory||[]).filter(x=>x.date!==date),{date,...position}].sort((a,b)=>a.date.localeCompare(b.date));
  }
- const api={controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function investmentCapacity({operating,minimum,plannedMargin,emergencyGap,forecastShortfall}){
+  if(![operating,minimum,plannedMargin,emergencyGap,forecastShortfall].every(Number.isSafeInteger)||[minimum,emergencyGap,forecastShortfall].some(x=>x<0))throw Error('Parametri non validi');
+  const surplus=Math.max(0,operating-minimum);
+  return {surplus,monthly:emergencyGap>0||forecastShortfall>0?0:Math.max(0,Math.min(surplus,plannedMargin))};
+ }
+ const api={investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
