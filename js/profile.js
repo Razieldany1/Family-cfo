@@ -171,7 +171,19 @@
   const surplus=Math.max(0,operating-minimum);
   return {surplus,monthly:emergencyGap>0||forecastShortfall>0?0:Math.max(0,Math.min(surplus,plannedMargin))};
  }
- const api={investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function capitalProjection({capital,monthly,years,annualReturn,inflation=0,annualCost=0,tax=0}){
+ if(![capital,monthly,years,annualReturn,inflation,annualCost,tax].every(Number.isFinite)||capital<0||monthly<0||years<0||years>80||annualReturn<=-100||inflation<=-100||annualCost<0||annualCost>=100||tax<0||tax>100)throw Error('Parametri non validi');
+ const n=Math.round(years*12),r=Math.pow((1+annualReturn/100)*(1-annualCost/100),1/12)-1;
+ let value=capital;for(let i=0;i<n;i++)value=value*(1+r)+monthly;
+ const paid=capital+monthly*n,gain=value-paid,net=value-Math.max(0,gain)*tax/100;
+ return {paid,value,net,real:net/Math.pow(1+inflation/100,n/12),gain};
+ }
+ function loanProjection({principal,annualRate,months,fees=0}){
+ if(![principal,annualRate,months,fees].every(Number.isFinite)||principal<0||annualRate<0||!Number.isInteger(months)||months<1||months>600||fees<0)throw Error('Parametri non validi');
+ const r=annualRate/1200,payment=r===0?principal/months:principal*r/(-Math.expm1(-months*Math.log1p(r))),total=payment*months+fees;
+ return {payment,total,interest:payment*months-principal,creditCost:total-principal};
+ }
+ const api={capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
