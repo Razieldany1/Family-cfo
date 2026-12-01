@@ -44,5 +44,27 @@
   }
   return accounts.filter(a=>a.id!=='free').map(a=>{const planned=map[a.id]&&(named[map[a.id]]!==undefined||named[a.name]!==undefined)?(named[map[a.id]]??named[a.name]):carPlan[a.id]!==undefined?carPlan[a.id]:money(a.goal?.monthly),paid=transactions.filter(t=>t.type==='transfer'&&t.from==='free'&&t.to===a.id&&t.date?.startsWith(period)).reduce((s,t)=>s+money(t.amount),0);return {id:'allocation-'+period+'-'+a.id,date:period+'-'+String(day||28).padStart(2,'0'),kind:'transfer',label:'Accantonamento '+a.name,from:'free',to:a.id,amount:Math.max(0,Math.max(0,planned)-paid)/100}}).filter(e=>e.amount>0);
  }
- const api={incomeEvents,allocationEvents,annualIncomeEvents};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.FamilyForecast=api;
+ function projectAccounts({balances,operatingIds,earmarks={},events,start,end,reserveCents=0}){
+  const current={...balances},ids=new Set(Object.keys(current));
+  if(!Object.values(current).every(Number.isSafeInteger)||!Number.isSafeInteger(reserveCents)||reserveCents<0||new Set(operatingIds).size!==operatingIds.length||operatingIds.some(id=>!ids.has(id)))throw Error('Configurazione previsione non valida');
+  const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  if(!validDate(start)||!validDate(end)||end<start||(Date.parse(end)-Date.parse(start))/86400000>366)throw Error('Intervallo non valido');
+  for(const [id,v] of Object.entries(earmarks))if(!ids.has(id)||!Number.isSafeInteger(v)||v<0)throw Error('Accantonamento non valido');
+  const free=()=>operatingIds.reduce((n,id)=>n+current[id]-(earmarks[id]||0),0);
+  const opening=free(),days=[],warnings=[];let minimum=opening,minDate=start;
+  const grouped=new Map();
+  for(const e of events){
+   if(!validDate(e.date)||!Number.isSafeInteger(e.cents)||e.cents<=0||(!e.from&&!e.to)||e.from===e.to||(e.from&&!ids.has(e.from))||(e.to&&!ids.has(e.to)))throw Error('Evento non valido');
+   if(e.date<=start||e.date>end)continue;
+   if(!grouped.has(e.date))grouped.set(e.date,[]);grouped.get(e.date).push(e);
+  }
+  for(let t=Date.parse(start)+86400000;t<=Date.parse(end);t+=86400000){
+   const date=new Date(t).toISOString().slice(0,10);
+   for(const e of grouped.get(date)||[]){if(e.from)current[e.from]-=e.cents;if(e.to)current[e.to]+=e.cents}
+   for(const id of ids)if(current[id]<(earmarks[id]||0))warnings.push({date,accountId:id,shortfallCents:(earmarks[id]||0)-current[id]});
+   const value=free();if(value<minimum){minimum=value;minDate=date}days.push({date,freeCents:value});
+  }
+  return {openingCents:opening,minimumCents:minimum,minDate,availableCents:Math.max(0,minimum-reserveCents),shortfallCents:Math.max(0,reserveCents-minimum),days,warnings,closingBalances:current};
+ }
+ const api={incomeEvents,allocationEvents,annualIncomeEvents,projectAccounts};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.FamilyForecast=api;
 })(typeof window!=='undefined'?window:null);
