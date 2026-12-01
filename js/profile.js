@@ -193,7 +193,24 @@
  const loan=loanProjection({principal:price-downPayment,annualRate,months,fees});
  return {cashRemaining:liquid-price,financeRemaining:liquid-downPayment-fees,cashShortfall:Math.max(0,minimum-liquid+price),financeShortfall:Math.max(0,minimum-liquid+downPayment+fees),monthlyRemaining:monthlyMargin-loan.payment,totalFinance:downPayment+loan.total,extraCost:loan.creditCost,payment:loan.payment};
  }
- const api={pensionProjection,purchaseComparison,capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ const backupIterations=600000;
+ async function backupKey(password,salt,cryptoApi){
+  if(typeof password!=='string'||password.length<12)throw Error('Password di almeno 12 caratteri richiesta');
+  const material=await cryptoApi.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return cryptoApi.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:backupIterations},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ }
+ async function encryptBackup(state,password,cryptoApi=globalThis.crypto){
+  const salt=cryptoApi.getRandomValues(new Uint8Array(16)),iv=cryptoApi.getRandomValues(new Uint8Array(12)),key=await backupKey(password,salt,cryptoApi);
+  const bytes=await cryptoApi.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(state)));
+  return {format:'family-cfo-encrypted',version:1,iterations:backupIterations,salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(bytes))};
+ }
+ async function decryptBackup(envelope,password,cryptoApi=globalThis.crypto){
+  const bytes=(a,n)=>Array.isArray(a)&&(n===undefined||a.length===n)&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=255);
+  if(!envelope||envelope.format!=='family-cfo-encrypted'||envelope.version!==1||envelope.iterations!==backupIterations||!bytes(envelope.salt,16)||!bytes(envelope.iv,12)||!bytes(envelope.data)||envelope.data.length<16||envelope.data.length>20000000)throw Error('Backup cifrato non valido');
+  const key=await backupKey(password,new Uint8Array(envelope.salt),cryptoApi);
+  try{const plain=await cryptoApi.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(envelope.iv)},key,new Uint8Array(envelope.data));return JSON.parse(new TextDecoder().decode(plain))}catch(e){throw Error('Password errata o backup danneggiato')}
+ }
+ const api={encryptBackup,decryptBackup,pensionProjection,purchaseComparison,capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
