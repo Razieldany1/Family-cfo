@@ -183,7 +183,17 @@
  const r=annualRate/1200,payment=r===0?principal/months:principal*r/(-Math.expm1(-months*Math.log1p(r))),total=payment*months+fees;
  return {payment,total,interest:payment*months-principal,creditCost:total-principal};
  }
- const api={capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function pensionProjection({capital,employee,employer,tfr,years,annualReturn,annualCost=0,inflation=0,deductionLimit,marginalTax,annuityRate}){
+ if(![employee,employer,tfr,deductionLimit,marginalTax,annuityRate].every(Number.isFinite)||[employee,employer,tfr,deductionLimit,marginalTax,annuityRate].some(v=>v<0)||marginalTax>100||annuityRate>100)throw Error('Parametri previdenziali non validi');
+ const x=capitalProjection({capital,monthly:(employee+employer+tfr)/12,years,annualReturn,annualCost,inflation});
+ return {...x,annualContribution:employee+employer+tfr,deductible:Math.min(employee+employer,deductionLimit),taxSaving:Math.min(employee,Math.max(0,deductionLimit-employer))*marginalTax/100,monthlyAnnuity:x.value*annuityRate/1200};
+ }
+ function purchaseComparison({price,downPayment,annualRate,months,fees,liquid,minimum,monthlyMargin}){
+ if(![price,downPayment,liquid,minimum,monthlyMargin].every(Number.isFinite)||price<0||downPayment<0||downPayment>price||minimum<0)throw Error('Parametri acquisto non validi');
+ const loan=loanProjection({principal:price-downPayment,annualRate,months,fees});
+ return {cashRemaining:liquid-price,financeRemaining:liquid-downPayment-fees,cashShortfall:Math.max(0,minimum-liquid+price),financeShortfall:Math.max(0,minimum-liquid+downPayment+fees),monthlyRemaining:monthlyMargin-loan.payment,totalFinance:downPayment+loan.total,extraCost:loan.creditCost,payment:loan.payment};
+ }
+ const api={pensionProjection,purchaseComparison,capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
