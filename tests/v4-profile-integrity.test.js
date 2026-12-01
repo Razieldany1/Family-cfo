@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),p=require('../js/profile');
+test('extended profile rejects invalid financial records',()=>{for(const patch of [{cycleDay:32},{externalPositions:[{id:'a',name:'Asset',kind:'asset',cents:-1,date:'2026-01-01'}]},{capitalPlans:{}},{positionHistory:[{date:'2026-02-30'}]},{emergencyPlan:{essential:100,months:0,contribution:0}}])assert.throws(()=>p.validateReferences({...p.emptyProfile(),...patch}));assert.equal(p.validateReferences(p.emptyProfile()),true)});
