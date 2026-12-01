@@ -30,6 +30,16 @@
   if(!account)throw Error('Conto inesistente');
   account.type=type;
  }
+ function setAccountArchived(profile,id,archived,balance){
+  const a=profile.accounts.find(x=>x.id===id);
+  if(!a)throw Error('Conto inesistente');
+  if(archived){
+   if(!Number.isFinite(balance)||Math.round(balance*100)!==0)throw Error('Azzerare il saldo prima di archiviare');
+   if(['operating','reserve','dependent','cash'].includes(a.role)||['insurance','tax','maintenance','car','clima'].includes(id))throw Error('Conto ancora utilizzato dal motore precedente');
+   if(profile.goals.some(g=>g.accountId===id)||profile.incomeRules.some(r=>r.accountId===id))throw Error('Conto collegato a obiettivi o entrate');
+  }
+  a.status=archived?'archived':'active';
+ }
  function validateReferences(profile){
   const sets={};
   for(const key of ['people','accounts','goals','incomeRules','categories']){
@@ -67,7 +77,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
