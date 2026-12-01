@@ -36,7 +36,7 @@
   if(archived){
    if(!Number.isFinite(balance)||Math.round(balance*100)!==0)throw Error('Azzerare il saldo prima di archiviare');
    if(['operating','reserve','dependent','cash'].includes(a.role)||['insurance','tax','maintenance','car','clima'].includes(id))throw Error('Conto ancora utilizzato dal motore precedente');
-   if(profile.goals.some(g=>g.accountId===id)||profile.incomeRules.some(r=>r.accountId===id))throw Error('Conto collegato a obiettivi o entrate');
+   if((profile.earmarks||[]).some(e=>e.accountId===id)||profile.goals.some(g=>g.accountId===id)||profile.incomeRules.some(r=>r.accountId===id))throw Error('Conto collegato a obiettivi o entrate');
   }
   a.status=archived?'archived':'active';
  }
@@ -48,6 +48,18 @@
   if((t.type==='expense'||t.type==='transfer')&&!t.from)throw Error('Origine mancante');
   if((t.type==='income'||t.type==='transfer')&&!t.to)throw Error('Destinazione mancante');
   return true;
+ }
+ function earmarkSummary(profile,accountId,balanceCents){
+  if(!Number.isSafeInteger(balanceCents))throw Error('Saldo non valido');
+  const reserved=(profile.earmarks||[]).filter(e=>e.accountId===accountId).reduce((sum,e)=>sum+e.cents,0);
+  return {balanceCents,reservedCents:reserved,freeCents:balanceCents-reserved,shortfallCents:Math.max(0,reserved-Math.max(0,balanceCents))};
+ }
+ function setEarmark(profile,item,balanceCents){
+  if(!isActiveAccount(profile,item.accountId)||typeof item.id!=='string'||!item.id.trim()||typeof item.name!=='string'||!item.name.trim()||!Number.isSafeInteger(item.cents)||item.cents<0)throw Error('Accantonamento non valido');
+  const next=[...(profile.earmarks||[]).filter(e=>e.id!==item.id),{...item}];
+  const summary=earmarkSummary({...profile,earmarks:next},item.accountId,balanceCents);
+  if(summary.reservedCents>Math.max(0,balanceCents))throw Error('Liquidità insufficiente');
+  profile.earmarks=next;
  }
  function validateReferences(profile){
   const sets={};
@@ -62,6 +74,11 @@
   for(const a of profile.accounts)if(a.ownerId!=null&&!sets.people.has(a.ownerId))throw Error('Titolare inesistente');
   for(const g of profile.goals)if(!sets.accounts.has(g.accountId))throw Error('Conto obiettivo inesistente');
   for(const r of profile.incomeRules)if(!sets.accounts.has(r.accountId))throw Error('Conto entrata inesistente');
+  const earmarkIds=new Set();
+  for(const e of profile.earmarks||[]){
+   if(typeof e.id!=='string'||!e.id.trim()||earmarkIds.has(e.id)||!sets.accounts.has(e.accountId)||!Number.isSafeInteger(e.cents)||e.cents<0)throw Error('Accantonamento non valido');
+   earmarkIds.add(e.id);
+  }
   return true;
  }
  function migrateLegacy(state){
@@ -86,7 +103,7 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement};
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
