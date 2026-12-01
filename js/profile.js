@@ -112,6 +112,19 @@
   for(const a of profile.accounts)if(a.ownerId!=null&&!sets.people.has(a.ownerId))throw Error('Titolare inesistente');
   for(const g of profile.goals)if(!sets.accounts.has(g.accountId))throw Error('Conto obiettivo inesistente');
   for(const r of profile.incomeRules)if(!sets.accounts.has(r.accountId))throw Error('Conto entrata inesistente');
+  const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
+  const named=v=>typeof v==='string'&&v.trim().length>0;
+  const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  if(!Number.isInteger(profile.cycleDay)||profile.cycleDay<1||profile.cycleDay>31)throw Error('Calendario non valido');
+  for(const key of ['earmarks','externalPositions','capitalPlans','positionHistory'])if(profile[key]!==undefined&&!Array.isArray(profile[key]))throw Error('Elenco non valido: '+key);
+  for(const key of ['externalPositions','capitalPlans']){
+   const ids=new Set();for(const x of profile[key]||[]){if(!x||!named(x.id)||ids.has(x.id)||!named(x.name))throw Error('Elemento non valido: '+key);ids.add(x.id);
+    if(key==='externalPositions'&&(!nonnegative(x.cents)||!date(x.date)||!['asset','debt'].includes(x.kind)))throw Error('Posizione non valida');
+    if(key==='capitalPlans'){if(x.ownerId!=null&&!sets.people.has(x.ownerId)||!['investment','pension','goal'].includes(x.kind))throw Error('Piano non valido');capitalProjection(x)}
+   }
+  }
+  if(profile.emergencyPlan){const x=profile.emergencyPlan;if(!nonnegative(x.essential)||!nonnegative(x.contribution)||!Number.isInteger(x.months)||x.months<1||x.months>60)throw Error('Piano emergenza non valido')}
+  const dates=new Set();for(const x of profile.positionHistory||[]){if(!x||!date(x.date)||dates.has(x.date)||!['financialAssets','realAssets','liabilities','dependentAssets','netWorth'].every(k=>Number.isSafeInteger(x[k])))throw Error('Storico non valido');dates.add(x.date)}
   const earmarkIds=new Set();
   for(const e of profile.earmarks||[]){
    if(typeof e.id!=='string'||!e.id.trim()||earmarkIds.has(e.id)||!sets.accounts.has(e.accountId)||!Number.isSafeInteger(e.cents)||e.cents<0)throw Error('Accantonamento non valido');
