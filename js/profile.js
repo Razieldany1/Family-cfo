@@ -38,7 +38,19 @@
   for(const r of profile.incomeRules)if(!sets.accounts.has(r.accountId))throw Error('Conto entrata inesistente');
   return true;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences};
+ function migrateLegacy(state){
+  if(!state||!Array.isArray(state.accounts)||!Array.isArray(state.transactions))throw Error('Stato precedente non valido');
+  const copy=JSON.parse(JSON.stringify(state));
+  if(copy.universalProfile){validateReferences(copy.universalProfile);return copy;}
+  const p=emptyProfile({cycleDay:copy.planning?.cycleDay??27});
+  const roles={free:'operating',emergency:'reserve',child_1:'dependent',child_2:'dependent',cash:'cash'};
+  p.accounts=copy.accounts.map(a=>({id:a.id,name:a.name,role:roles[a.id]||'other',ownerId:null,status:'active'}));
+  p.goals=copy.accounts.filter(a=>a.goal&&(a.goal.target!=null||Number(a.goal.monthly)>0)).map(a=>({id:'legacy-goal:'+a.id,accountId:a.id,target:a.goal.target??null,monthly:a.goal.monthly??0}));
+  validateReferences(p);
+  copy.universalProfile=p;
+  return copy;
+ }
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
