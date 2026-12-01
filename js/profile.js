@@ -50,7 +50,17 @@
   copy.universalProfile=p;
   return copy;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy};
+ function syncLedger(state){
+  const p=state.universalProfile;
+  if(!p)throw Error('Profilo mancante');
+  const previous=new Map(p.accounts.map(a=>[a.id,a]));
+  const roles={free:'operating',emergency:'reserve',child_1:'dependent',child_2:'dependent',cash:'cash'};
+  const accounts=state.accounts.map(a=>({...previous.get(a.id),id:a.id,name:a.name,role:previous.get(a.id)?.role||roles[a.id]||'other',ownerId:previous.get(a.id)?.ownerId??null,status:previous.get(a.id)?.status||'active'}));
+  const next={...p,accounts};
+  validateReferences(next);
+  return next;
+ }
+ const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
