@@ -141,7 +141,18 @@
   validateReferences(next);
   return next;
  }
- const api={emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function financialPosition(profile,balances){
+  const out={financialAssets:0,realAssets:0,liabilities:0,dependentAssets:0,netWorth:0};
+  for(const a of profile.accounts){const v=balances[a.id];if(!Number.isSafeInteger(v))throw Error('Saldo non valido');if(a.role==='dependent'){out.dependentAssets+=v;continue}if(v>=0)out.financialAssets+=v;else out.liabilities-=v}
+  for(const item of profile.externalPositions||[]){if(!Number.isSafeInteger(item.cents)||item.cents<0||!['asset','debt'].includes(item.kind))throw Error('Posizione non valida');if(item.kind==='asset')out.realAssets+=item.cents;else out.liabilities+=item.cents}
+  out.netWorth=out.financialAssets+out.realAssets-out.liabilities;return out;
+ }
+ function emergencyMetrics(balance,essentialMonthly,targetMonths,monthlyContribution){
+  if(![balance,essentialMonthly,targetMonths,monthlyContribution].every(Number.isFinite)||essentialMonthly<0||targetMonths<0||monthlyContribution<0)throw Error('Parametri non validi');
+  const target=Math.round(essentialMonthly*targetMonths),gap=Math.max(0,target-balance);
+  return {target,gap,coverage:essentialMonthly>0?Math.max(0,balance)/essentialMonthly:null,completion:target>0?Math.max(0,Math.min(1,balance/target)):null,months:gap===0?0:monthlyContribution>0?Math.ceil(gap/monthlyContribution):null};
+ }
+ const api={financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
