@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),p=require('../js/profile');
+test('investment capacity is limited by cash and planned margin',()=>{const x={operating:50000,minimum:30000,plannedMargin:10000,emergencyGap:0,forecastShortfall:0};assert.equal(p.investmentCapacity(x).monthly,10000);assert.equal(p.investmentCapacity({...x,emergencyGap:1}).monthly,0);assert.equal(p.investmentCapacity({...x,forecastShortfall:1}).monthly,0);assert.equal(p.investmentCapacity({...x,operating:31000}).monthly,1000)});
