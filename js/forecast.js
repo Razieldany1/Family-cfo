@@ -8,7 +8,7 @@
   for(const rule of rules||[]){
    if(!rule.id||ids.has(rule.id))throw Error('Identificativo previsione duplicato o mancante');
    ids.add(rule.id);
-   if(!rule.enabled||(rule.month!=null&&rule.month!==month)||(rule.year!=null&&rule.year!==year))continue;
+   if(!rule.enabled||(rule.month!=null&&rule.month!==month)||(rule.year!=null&&rule.year!==year)||(rule.skipPeriods||[]).includes(period))continue;
    if(!(rule.accountId||rule.account)||!Number.isFinite(rule.amount)||rule.amount<0||!Number.isInteger(rule.day)||rule.day<1||rule.day>31)throw Error('Regola entrata non valida');
    const received=transactions.filter(t=>t.type==='income'&&t.to===(rule.accountId||rule.account)&&t.date?.startsWith(period+'-')&&t.forecastRuleId===rule.id).reduce((s,t)=>s+money(t.amount),0);
    const remaining=Math.max(0,money(rule.amount)-received);
