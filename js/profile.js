@@ -223,7 +223,12 @@
   const key=await backupKey(password,new Uint8Array(envelope.salt),cryptoApi);
   try{const plain=await cryptoApi.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(envelope.iv)},key,new Uint8Array(envelope.data));return JSON.parse(new TextDecoder().decode(plain))}catch(e){throw Error('Password errata o backup danneggiato')}
  }
- const api={encryptBackup,decryptBackup,pensionProjection,purchaseComparison,capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
+ function createInitialState({name,opening=0,cycleDay=1,id}){
+ if(typeof name!=='string'||!name.trim()||typeof id!=='string'||!id.trim()||!Number.isSafeInteger(Math.round(opening*100))||!Number.isFinite(opening))throw Error('Conto iniziale non valido');
+ const profile=emptyProfile({cycleDay});profile.accounts=[{id,name:name.trim(),type:'checking',role:'operating',ownerId:null,status:'active'}];profile.customIncomeEnabled=true;
+ return {version:1,schemaVersion:2,created:new Date().toISOString().slice(0,10),accounts:[{id,name:name.trim(),opening:Math.round(opening*100)/100,goal:{target:null,monthly:0}}],budget:[],allocations:[],incomeMonthly:0,transactions:[],deadlines:[],notes:'',planning:{cycleDay},universalProfile:profile};
+ }
+ const api={createInitialState,encryptBackup,decryptBackup,pensionProjection,purchaseComparison,capitalProjection,loanProjection,investmentCapacity,controlMetrics,stressScenario,recordPositionSnapshot,financialPosition,emergencyMetrics,emptyProfile,periodOf,periodRange,validateReferences,migrateLegacy,syncLedger,accountTypes,setAccountType,setAccountArchived,isActiveAccount,assertActiveMovement,earmarkSummary,setEarmark,liquiditySummary,setAccountRole,roleBalances,createStarter};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.FamilyProfile=api;
 })(typeof window!=='undefined'?window:null);
