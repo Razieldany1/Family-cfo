@@ -8,12 +8,12 @@
   for(const rule of rules||[]){
    if(!rule.id||ids.has(rule.id))throw Error('Identificativo previsione duplicato o mancante');
    ids.add(rule.id);
-   if(!rule.enabled||rule.month!==month||(rule.year!=null&&rule.year!==year))continue;
-   if(!rule.account||!Number.isFinite(rule.amount)||rule.amount<0||!Number.isInteger(rule.day)||rule.day<1||rule.day>31)throw Error('Regola entrata non valida');
-   const received=transactions.filter(t=>t.type==='income'&&t.to===rule.account&&t.date?.startsWith(period+'-')&&t.forecastRuleId===rule.id).reduce((s,t)=>s+money(t.amount),0);
+   if(!rule.enabled||(rule.month!=null&&rule.month!==month)||(rule.year!=null&&rule.year!==year))continue;
+   if(!(rule.accountId||rule.account)||!Number.isFinite(rule.amount)||rule.amount<0||!Number.isInteger(rule.day)||rule.day<1||rule.day>31)throw Error('Regola entrata non valida');
+   const received=transactions.filter(t=>t.type==='income'&&t.to===(rule.accountId||rule.account)&&t.date?.startsWith(period+'-')&&t.forecastRuleId===rule.id).reduce((s,t)=>s+money(t.amount),0);
    const remaining=Math.max(0,money(rule.amount)-received);
    const day=Math.min(rule.day,new Date(Date.UTC(year,month,0)).getUTCDate());
-   if(remaining)events.push({id:'annual-'+rule.id+'-'+period,date:period+'-'+String(day).padStart(2,'0'),kind:'income',label:rule.label||'Entrata annuale',to:rule.account,amount:remaining/100,forecastRuleId:rule.id});
+   if(remaining)events.push({id:'annual-'+rule.id+'-'+period,date:period+'-'+String(day).padStart(2,'0'),kind:'income',label:rule.label||'Entrata annuale',to:rule.accountId||rule.account,amount:remaining/100,forecastRuleId:rule.id});
   }
   return events;
  }
