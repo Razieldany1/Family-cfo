@@ -11,7 +11,7 @@ const privacyMoney=/(?:[+−-]\s*)?(?:\d{1,3}(?:[.\s\u00a0\u202f]\d{3})+|\d+)(?:
 function applyPrivacy(){
  document.body.classList.toggle('privacy-hidden',privacyHidden);
  const btn=document.getElementById('privacyToggle');
- if(btn){btn.textContent=privacyHidden?'◉ Mostra importi':'◌ Nascondi importi';btn.setAttribute('aria-pressed',String(!privacyHidden));}
+ if(btn){const label=privacyHidden?'Mostra importi':'Nascondi importi';btn.setAttribute('aria-label',label);btn.setAttribute('title',label);btn.setAttribute('aria-pressed',String(!privacyHidden));btn.dataset.hidden=String(privacyHidden);}
  const root=document.getElementById('view');if(!root)return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
  while((node=walker.nextNode())){
