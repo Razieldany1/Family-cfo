@@ -150,7 +150,9 @@
   const previous=new Map(p.accounts.map(a=>[a.id,a]));
   const roles={free:'operating',emergency:'reserve',child_1:'dependent',child_2:'dependent',cash:'cash'};
   const accounts=state.accounts.map(a=>({...previous.get(a.id),id:a.id,name:a.name,role:previous.get(a.id)?.role||roles[a.id]||'other',ownerId:previous.get(a.id)?.ownerId??null,status:previous.get(a.id)?.status||'active'}));
-  const next={...p,accounts};
+  const priorGoals=new Map(p.goals.map(g=>[g.accountId,g]));
+  const goals=state.accounts.filter(a=>a.goal&&(a.goal.target!=null||Number(a.goal.monthly)>0)).map(a=>({...priorGoals.get(a.id),id:priorGoals.get(a.id)?.id||'ledger-goal:'+a.id,accountId:a.id,target:a.goal.target??null,monthly:a.goal.monthly??0}));
+  const next={...p,accounts,goals};
   validateReferences(next);
   return next;
  }
