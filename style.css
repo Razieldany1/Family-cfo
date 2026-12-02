@@ -234,3 +234,24 @@ button.analysis-cat{width:100%;border:1px solid #e5ecf1;background:#f9fbfc;text-
 .planning-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.planning-links button{min-height:48px;text-align:left;white-space:normal}.cfo-expand>summary{min-height:44px;cursor:pointer}.cfo-expand>summary:focus-visible,.planning-links button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
 dialog{max-width:min(420px,90vw);border:1px solid currentColor;border-radius:12px;padding:20px;background:Canvas;color:CanvasText}dialog::backdrop{background:#0008}dialog label{display:block;margin:12px 0}dialog input{width:100%;box-sizing:border-box}dialog button{min-height:44px}
+
+/* Universal: mobile-first visual hierarchy */
+body{background:#f1f5f8;color:#142d40}
+.card,.cfo-overview,.cfo-panel{border-radius:20px;box-shadow:0 3px 14px #18394e0b}
+.cfo-overview .cfo-summary-grid{gap:12px}
+.cfo-hero{grid-column:1/-1;background:#102b40;color:#fff;border-radius:20px;padding:20px;min-width:0}
+.cfo-hero small,.cfo-hero p{color:#c4d5e2}
+.cfo-hero-value{font-size:clamp(28px,7vw,44px);font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0 16px;overflow-wrap:anywhere}
+.cfo-hero-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cfo-hero-split button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#244358;color:white;border:0;border-radius:12px;padding:12px;min-width:0;text-align:left}
+.cfo-hero-split strong{font-size:clamp(15px,4vw,23px);overflow-wrap:anywhere}
+.cfo-hero-reserve{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #496173;font-size:13px}
+.cfo-hero-reserve strong:last-child{color:#80e5c7}
+.cfo-hero p{font-size:12px;margin:12px 0 0}
+nav[aria-label="Navigazione principale"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
+nav[aria-label="Navigazione principale"] button{min-width:0;min-height:48px;padding:6px 2px}
+nav button[data-tab="quickNew"] .nav-icon{background:#087b70;color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:25px}
+#quickFab,#navLabelToggle{display:none!important}
+nav[aria-label="Navigazione principale"] .nav-text{display:block!important;font-size:11px}
+button:focus-visible,summary:focus-visible{outline:2px solid #087b70;outline-offset:3px}
+@media(max-width:380px){.cfo-hero{padding:14px}.cfo-hero-split button{padding:9px}.cfo-hero-reserve{font-size:12px}}
