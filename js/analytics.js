@@ -28,7 +28,9 @@
  }
  function summarize(state,period,mode='financial'){
   const rows=rowsFor(state,period,mode),result={period,mode,rows,byCategory:{},byMacro:{},income:0,expense:0,transfer:0,saved:0,saveIn:0,saveOut:0,unclassified:0,counts:{income:0,expense:0,transfer:0}};
-  const savings=new Set(['emergency','child_1','child_2']); // goal funds are not spending
+  const profile=state.universalProfile?.accounts;
+  const savings=new Set(profile?profile.filter(a=>['reserve','dependent'].includes(a.role)).map(a=>a.id):['emergency','child_1','child_2']);
+  const operating=new Set(profile?profile.filter(a=>a.role==='operating').map(a=>a.id):['free']); // goal funds are not spending
   let income=0,expense=0,transfer=0,saveIn=0,saveOut=0;
   for(const t of rows){
    const value=cents(t.amount);if(!Number.isFinite(value)||value<=0)continue;
@@ -38,8 +40,8 @@
    if(t.type==='expense')expense+=value;
    if(t.type==='transfer'){
     transfer+=value;
-    if(t.from==='free'&&savings.has(t.to))saveIn+=value;
-    if(t.to==='free'&&savings.has(t.from))saveOut+=value;
+    if(operating.has(t.from)&&savings.has(t.to))saveIn+=value;
+    if(operating.has(t.to)&&savings.has(t.from))saveOut+=value;
    }
    if(t.type==='income'||t.type==='expense'){
     const k=category(t),key=t.type+':'+k,group=result.byCategory[key]||(result.byCategory[key]={name:k,type:t.type,total:0,count:0,transactions:[]});
