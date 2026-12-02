@@ -320,3 +320,23 @@ header{padding-top:15px;padding-bottom:15px}
 .movement-right{min-width:0;text-align:right}.movement-right>strong{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.movement-right details{font-size:11px;margin-top:5px}.movement-right summary{cursor:pointer;color:#526577;padding:5px 0}.movement-right button{font-size:11px;padding:8px}
 .movement-history>button:last-child{margin-top:12px;width:100%}
 @media(max-width:380px){.new-movement .quicktypes button{font-size:11px}.movement-row{gap:6px}.movement-symbol{width:28px;height:28px}.movement-right>strong{font-size:12px}}
+
+/* Universal UI5: quick input refinement */
+.new-movement .quickform{gap:9px}
+.new-movement .quickfavhead{margin:0;gap:8px}.new-movement .quickfavorites{gap:5px}
+.new-movement .quickfavorite button{padding:9px;font-size:12px;min-height:40px}
+.new-movement .quickamount{padding:10px 12px}.new-movement .quickamount input{font-size:30px;padding:6px;max-width:100%}
+.new-movement .quickchips button{min-height:44px;padding:6px;gap:2px;line-height:1.2}
+.new-movement .category-mark{font-size:14px;line-height:1;color:inherit}
+.quick-account-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.quick-account-buttons button{flex:1 1 100px;min-height:44px;padding:8px;font-size:12px;overflow-wrap:anywhere;border:1px solid #dfe7ed}
+.quick-account-buttons button.selected{background:#e2f4ed;border-color:#087b70;color:#087b70}
+.account-picker{padding:5px 0;border-top:0}.account-picker>summary{min-height:30px;overflow-wrap:anywhere}
+.new-movement .movement-save{position:sticky;bottom:0;z-index:3;background:#fff;padding:8px 0;box-shadow:0 -4px 12px #fff}
+.new-movement .movement-save button[hidden],.new-movement [hidden]{display:none!important}
+.new-movement .movement-save:has(button[hidden]){grid-template-columns:1fr}
+.new-movement .save-favorite{margin-top:8px;min-height:44px;width:100%;font-size:12px}
+#favoriteEditor{background:#eff5f7;border-radius:12px;padding:10px}#favoriteEditor button{margin:6px 4px 0 0}
+#undoLast{margin-bottom:10px;color:#087b70;background:#e4f4ef;width:100%;min-height:44px}
+.movement-right details button{display:block;width:100%;min-height:38px;margin-top:3px}
+@media(max-width:600px){.new-movement{padding:14px}.new-movement .movement-save{bottom:calc(68px + env(safe-area-inset-bottom,0px))}.new-movement .quickamount input{font-size:28px}.movement-heading{margin-bottom:8px}}
