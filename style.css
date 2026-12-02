@@ -257,3 +257,39 @@ button:focus-visible,summary:focus-visible{outline:2px solid #087b70;outline-off
 @media(max-width:380px){.cfo-hero{padding:14px}.cfo-hero-split button{padding:9px}.cfo-hero-reserve{font-size:12px}}
 
 .cfo-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.cfo-month-grid>div{background:#f1f5f8;padding:12px;border-radius:12px;min-width:0}.cfo-month-grid small{display:block;color:#526577;margin-bottom:6px}.cfo-month-grid strong{font-size:clamp(16px,4vw,24px);overflow-wrap:anywhere}.cfo-month-summary .row{margin:12px 0}
+
+/* Universal UI2: compact financial overview */
+header{padding-top:15px;padding-bottom:15px}
+.cfo-dashboard{display:grid;gap:12px}
+.cfo-dashboard>section,.cfo-dashboard>.notice{margin:0}
+.cfo-dashboard-heading,.cfo-compact-head,.cfo-compact-value,.cfo-compact-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cfo-dashboard-heading h2{margin:0;font-size:20px;letter-spacing:-.4px}
+.cfo-dashboard-heading small,.cfo-compact-head small,.cfo-compact-value small,.cfo-compact-foot{color:#5d7180;font-size:12px}
+.cfo-compact-head h2{font-size:15px;color:#142d40;margin:0}
+.cfo-compact-head button{font-size:12px;padding:8px 11px;min-height:44px}
+.cfo-compact-value{margin:8px 0}.cfo-compact-value strong{font-size:clamp(23px,5vw,30px);font-variant-numeric:tabular-nums}
+.cfo-compact-foot{flex-wrap:wrap;margin-top:8px}
+.cfo-dashboard .cfo-hero{padding:18px}.cfo-dashboard .cfo-hero-value{margin:6px 0 12px}
+.cfo-dashboard .cfo-hero-reserve{margin-top:12px;padding-top:12px;gap:8px}
+.cfo-hero-details{margin-top:10px}.cfo-hero-details>summary{cursor:pointer;font-size:12px;color:#c4d5e2;padding:6px 0;min-height:36px}
+.cfo-hero-details .cfo-prudent{color:#142d40;background:white;margin:8px 0 0;padding:14px}
+.cfo-hero-details .cfo-prudent p,.cfo-hero-details .cfo-prudent small{color:#526577}
+.cfo-dashboard .card,.cfo-dashboard .cfo-panel{padding:15px}
+.cfo-dashboard .cfo-month-grid{margin:10px 0;gap:8px}
+.cfo-dashboard .cfo-month-grid>div{padding:10px}
+.cfo-dashboard .cfo-month-summary .row{margin:9px 0;font-size:13px}
+.cfo-dashboard .cfo-assets{margin:12px 0 0;gap:8px}
+.cfo-dashboard .cfo-assets .cfo-summary{padding:10px}
+.cfo-dashboard .cfo-assets .cfo-value{font-size:clamp(17px,4vw,25px)}
+.cfo-inline-details{border-top:1px solid #e4eaef;margin-top:8px;padding:0}
+.cfo-inline-details>summary{cursor:pointer;padding:12px 0;font-weight:650;font-size:14px;min-height:44px}
+.cfo-inline-details .card{margin:8px 0}
+.cfo-tool-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.cfo-tool-links button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;font-size:11px;min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:62px}
+.cfo-tool-links button span{font-size:20px;color:#087b70}
+.cfo-dashboard .cfo-section-head h2{font-size:15px}
+.cfo-dashboard .cfo-deadline-slide{padding:12px;min-height:0}
+.cfo-dashboard .cfo-slide-amount{font-size:clamp(20px,5vw,27px);margin:8px 0}
+.cfo-dashboard .cfo-slide-advice{margin-top:6px;padding-top:6px}
+.cfo-dashboard .cfo-hint,.cfo-dashboard .cfo-fineprint{font-size:10px;margin:7px 0 0}
+@media(max-width:600px){header{padding:14px 15px}header small{letter-spacing:1.5px;font-size:9px}h1{font-size:23px;margin-top:2px}main{padding-top:12px}.cfo-dashboard{gap:10px}.cfo-dashboard .card,.cfo-dashboard .cfo-panel{padding:13px}.cfo-dashboard .cfo-hero{padding:14px}.cfo-dashboard-heading small{font-size:11px}.cfo-hero-reserve{font-size:12px}}
