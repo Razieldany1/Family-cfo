@@ -293,3 +293,6 @@ header{padding-top:15px;padding-bottom:15px}
 .cfo-dashboard .cfo-slide-advice{margin-top:6px;padding-top:6px}
 .cfo-dashboard .cfo-hint,.cfo-dashboard .cfo-fineprint{font-size:10px;margin:7px 0 0}
 @media(max-width:600px){header{padding:14px 15px}header small{letter-spacing:1.5px;font-size:9px}h1{font-size:23px;margin-top:2px}main{padding-top:12px}.cfo-dashboard{gap:10px}.cfo-dashboard .card,.cfo-dashboard .cfo-panel{padding:13px}.cfo-dashboard .cfo-hero{padding:14px}.cfo-dashboard-heading small{font-size:11px}.cfo-hero-reserve{font-size:12px}}
+
+/* Compact accessible privacy toggle */
+#privacyToggle{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:8px;color:#fff;background:#ffffff16;border:1px solid #ffffff50;border-radius:12px;flex-shrink:0;position:relative;z-index:2}#privacyToggle svg{width:24px;height:24px;display:block}#privacyToggle[data-hidden="false"] .privacy-slash{display:none}#privacyToggle:focus-visible{outline:2px solid #b9f4e3;outline-offset:3px}
