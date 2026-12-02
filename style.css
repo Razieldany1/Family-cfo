@@ -255,3 +255,5 @@ nav button[data-tab="quickNew"] .nav-icon{background:#087b70;color:#fff;border-r
 nav[aria-label="Navigazione principale"] .nav-text{display:block!important;font-size:11px}
 button:focus-visible,summary:focus-visible{outline:2px solid #087b70;outline-offset:3px}
 @media(max-width:380px){.cfo-hero{padding:14px}.cfo-hero-split button{padding:9px}.cfo-hero-reserve{font-size:12px}}
+
+.cfo-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.cfo-month-grid>div{background:#f1f5f8;padding:12px;border-radius:12px;min-width:0}.cfo-month-grid small{display:block;color:#526577;margin-bottom:6px}.cfo-month-grid strong{font-size:clamp(16px,4vw,24px);overflow-wrap:anywhere}.cfo-month-summary .row{margin:12px 0}
