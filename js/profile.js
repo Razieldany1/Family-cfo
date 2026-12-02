@@ -111,7 +111,7 @@
   }
   for(const a of profile.accounts)if(a.ownerId!=null&&!sets.people.has(a.ownerId))throw Error('Titolare inesistente');
   for(const g of profile.goals)if(!sets.accounts.has(g.accountId))throw Error('Conto obiettivo inesistente');
-  for(const r of profile.incomeRules)if(!sets.accounts.has(r.accountId))throw Error('Conto entrata inesistente');
+  for(const r of profile.incomeRules){if(!sets.accounts.has(r.accountId))throw Error('Conto entrata inesistente');if(typeof r.label!=='string'||!r.label.trim()||!Number.isFinite(r.amount)||r.amount<=0||!Number.isSafeInteger(Math.round(r.amount*100))||!Number.isInteger(r.day)||r.day<1||r.day>31||(r.month!=null&&(!Number.isInteger(r.month)||r.month<1||r.month>12))||(r.year!=null&&(!Number.isInteger(r.year)||r.year<2000||r.year>9999))||(r.skipPeriods!==undefined&&(!Array.isArray(r.skipPeriods)||r.skipPeriods.some(x=>typeof x!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(x)))))throw Error('Regola entrata non valida');}
   const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
   const named=v=>typeof v==='string'&&v.trim().length>0;
   const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
