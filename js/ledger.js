@@ -32,6 +32,9 @@ function reconcileAt(accounts, transactions, id, date, observed) {
   return { date, expected, observed: cents(observed) / 100, difference: (cents(observed) - cents(expected)) / 100 };
 }
 function financialKey(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Data non valida');
+  const parsed = new Date(date + 'T12:00:00Z');
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10) !== date) throw new Error('Data inesistente');
   const [y, m, d] = date.split('-').map(Number);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(y) || m < 1 || m > 12 || d < 1 || d > 31) throw new Error('Data non valida');
   const x = new Date(Date.UTC(y, m - 1 + (d >= 27 ? 1 : 0), 1));
@@ -40,6 +43,7 @@ function financialKey(date) {
 function financialRange(key) {
   if (!/^\d{4}-\d{2}$/.test(key)) throw new Error('Periodo non valido');
   const [y, m] = key.split('-').map(Number);
+  if (m < 1 || m > 12) throw new Error('Periodo non valido');
   const iso = d => d.toISOString().slice(0, 10);
   return {start: iso(new Date(Date.UTC(y, m - 2, 27))), end: iso(new Date(Date.UTC(y, m - 1, 26)))};
 }

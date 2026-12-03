@@ -181,3 +181,162 @@ button:focus-visible,nav button:focus-visible{outline:3px solid #0d9488;outline-
 
 /* Mobile: existing Movimenti navigation replaces overlapping floating shortcut. */
 @media(max-width:600px){#quickFab{display:none}}
+
+
+/* v3.5 - analisi economica interattiva, gerarchia mobile-first */
+.analysis-card h3{font-size:13px;margin:18px 0 8px;color:#526577}
+.analysis-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.analysis-controls>div{display:flex;flex-direction:column;gap:5px;flex:1 1 160px}
+.analysis-controls input,.analysis-controls select{min-height:43px;max-width:100%;width:100%}
+.analysis-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.analysis-kpis>div{display:flex;flex-direction:column;gap:8px;padding:13px;background:#f1f6f8;border:1px solid #e3eaef;border-radius:13px;min-width:0}
+.analysis-kpis small{color:#5b7185;font-size:11px}
+.analysis-kpis strong{font-size:clamp(15px,2.5vw,21px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.analysis-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px}
+.analysis-tabs button{flex:1 0 auto;font-size:12px;padding:9px}
+.analysis-macro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+.analysis-macro button{background:#f6f9fa;display:flex;align-items:center;justify-content:space-between;gap:7px;text-align:left;padding:12px;min-width:0}
+.analysis-macro button strong{white-space:nowrap;font-size:12px}
+.analysis-macro button.active{background:#087b70;color:white}
+.analysis-categories{display:flex;flex-direction:column;gap:7px}
+button.analysis-cat{width:100%;border:1px solid #e5ecf1;background:#f9fbfc;text-align:left}
+.analysis-cat{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border-bottom:1px solid #eff2f4;min-width:0}
+.analysis-cat>span:first-child{min-width:0;flex:1}
+.analysis-cat strong{font-size:13px}
+.analysis-cat small,.analysis-entry small{display:block;font-size:11px;color:#718094;font-weight:400;margin-top:4px}
+.analysis-cat .analysis-right{text-align:right;display:flex;flex-direction:column;gap:3px;max-width:48%}
+.analysis-cat .analysis-right strong{font-variant-numeric:tabular-nums}
+.analysis-entry{border-top:1px solid #e5ecf1;padding:12px 0}
+.analysis-entry .row{align-items:flex-start}
+.analysis-entry .row>span{min-width:0;overflow-wrap:anywhere}
+.analysis-edit{padding:12px;background:#f5f8fa;border-radius:12px}
+.analysis-spark{display:flex;gap:4px;align-items:end;justify-content:space-between;margin-top:15px;height:130px;border-bottom:1px solid #dbe5e9}
+.analysis-spark button{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;height:100%;min-width:0;flex:1;padding:0 0 4px;background:transparent;border-radius:0;gap:3px}
+.analysis-spark button span{display:block;width:64%;min-height:2px;background:#15988e;border-radius:5px 5px 0 0}
+.analysis-spark button small{font-size:9px;color:#60788b}
+.analysis-averages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.analysis-averages>div{padding:9px;background:#f6f9fb;border-radius:9px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.analysis-averages span{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.analysis-averages small{color:#6f8094;font-size:10px}
+.analysis-card details{padding:10px 0}
+.analysis-card summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+.analysis-card table select{max-width:170px;min-width:120px}
+.analysis-card table input[type=checkbox]{width:19px;height:19px}
+@media(max-width:600px){
+ .analysis-card{padding:16px}
+ .analysis-kpis,.analysis-macro{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .analysis-averages{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .analysis-spark button small{font-size:8px}
+ .analysis-macro button{font-size:11px;padding:10px}
+ .analysis-macro button strong{font-size:11px}
+}
+
+.planning-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.planning-links button{min-height:48px;text-align:left;white-space:normal}.cfo-expand>summary{min-height:44px;cursor:pointer}.cfo-expand>summary:focus-visible,.planning-links button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+dialog{max-width:min(420px,90vw);border:1px solid currentColor;border-radius:12px;padding:20px;background:Canvas;color:CanvasText}dialog::backdrop{background:#0008}dialog label{display:block;margin:12px 0}dialog input{width:100%;box-sizing:border-box}dialog button{min-height:44px}
+
+/* Universal: mobile-first visual hierarchy */
+body{background:#f1f5f8;color:#142d40}
+.card,.cfo-overview,.cfo-panel{border-radius:20px;box-shadow:0 3px 14px #18394e0b}
+.cfo-overview .cfo-summary-grid{gap:12px}
+.cfo-hero{grid-column:1/-1;background:#102b40;color:#fff;border-radius:20px;padding:20px;min-width:0}
+.cfo-hero small,.cfo-hero p{color:#c4d5e2}
+.cfo-hero-value{font-size:clamp(28px,7vw,44px);font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0 16px;overflow-wrap:anywhere}
+.cfo-hero-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cfo-hero-split button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#244358;color:white;border:0;border-radius:12px;padding:12px;min-width:0;text-align:left}
+.cfo-hero-split strong{font-size:clamp(15px,4vw,23px);overflow-wrap:anywhere}
+.cfo-hero-reserve{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #496173;font-size:13px}
+.cfo-hero-reserve strong:last-child{color:#80e5c7}
+.cfo-hero p{font-size:12px;margin:12px 0 0}
+nav[aria-label="Navigazione principale"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}
+nav[aria-label="Navigazione principale"] button{min-width:0;min-height:48px;padding:6px 2px}
+nav button[data-tab="quickNew"] .nav-icon{background:#087b70;color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:25px}
+#quickFab,#navLabelToggle{display:none!important}
+nav[aria-label="Navigazione principale"] .nav-text{display:block!important;font-size:11px}
+button:focus-visible,summary:focus-visible{outline:2px solid #087b70;outline-offset:3px}
+@media(max-width:380px){.cfo-hero{padding:14px}.cfo-hero-split button{padding:9px}.cfo-hero-reserve{font-size:12px}}
+
+.cfo-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.cfo-month-grid>div{background:#f1f5f8;padding:12px;border-radius:12px;min-width:0}.cfo-month-grid small{display:block;color:#526577;margin-bottom:6px}.cfo-month-grid strong{font-size:clamp(16px,4vw,24px);overflow-wrap:anywhere}.cfo-month-summary .row{margin:12px 0}
+
+/* Universal UI2: compact financial overview */
+header{padding-top:15px;padding-bottom:15px}
+.cfo-dashboard{display:grid;gap:12px}
+.cfo-dashboard>section,.cfo-dashboard>.notice{margin:0}
+.cfo-dashboard-heading,.cfo-compact-head,.cfo-compact-value,.cfo-compact-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cfo-dashboard-heading h2{margin:0;font-size:20px;letter-spacing:-.4px}
+.cfo-dashboard-heading small,.cfo-compact-head small,.cfo-compact-value small,.cfo-compact-foot{color:#5d7180;font-size:12px}
+.cfo-compact-head h2{font-size:15px;color:#142d40;margin:0}
+.cfo-compact-head button{font-size:12px;padding:8px 11px;min-height:44px}
+.cfo-compact-value{margin:8px 0}.cfo-compact-value strong{font-size:clamp(23px,5vw,30px);font-variant-numeric:tabular-nums}
+.cfo-compact-foot{flex-wrap:wrap;margin-top:8px}
+.cfo-dashboard .cfo-hero{padding:18px}.cfo-dashboard .cfo-hero-value{margin:6px 0 12px}
+.cfo-dashboard .cfo-hero-reserve{margin-top:12px;padding-top:12px;gap:8px}
+.cfo-hero-details{margin-top:10px}.cfo-hero-details>summary{cursor:pointer;font-size:12px;color:#c4d5e2;padding:6px 0;min-height:36px}
+.cfo-hero-details .cfo-prudent{color:#142d40;background:white;margin:8px 0 0;padding:14px}
+.cfo-hero-details .cfo-prudent p,.cfo-hero-details .cfo-prudent small{color:#526577}
+.cfo-dashboard .card,.cfo-dashboard .cfo-panel{padding:15px}
+.cfo-dashboard .cfo-month-grid{margin:10px 0;gap:8px}
+.cfo-dashboard .cfo-month-grid>div{padding:10px}
+.cfo-dashboard .cfo-month-summary .row{margin:9px 0;font-size:13px}
+.cfo-dashboard .cfo-assets{margin:12px 0 0;gap:8px}
+.cfo-dashboard .cfo-assets .cfo-summary{padding:10px}
+.cfo-dashboard .cfo-assets .cfo-value{font-size:clamp(17px,4vw,25px)}
+.cfo-inline-details{border-top:1px solid #e4eaef;margin-top:8px;padding:0}
+.cfo-inline-details>summary{cursor:pointer;padding:12px 0;font-weight:650;font-size:14px;min-height:44px}
+.cfo-inline-details .card{margin:8px 0}
+.cfo-tool-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.cfo-tool-links button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;font-size:11px;min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:62px}
+.cfo-tool-links button span{font-size:20px;color:#087b70}
+.cfo-dashboard .cfo-section-head h2{font-size:15px}
+.cfo-dashboard .cfo-deadline-slide{padding:12px;min-height:0}
+.cfo-dashboard .cfo-slide-amount{font-size:clamp(20px,5vw,27px);margin:8px 0}
+.cfo-dashboard .cfo-slide-advice{margin-top:6px;padding-top:6px}
+.cfo-dashboard .cfo-hint,.cfo-dashboard .cfo-fineprint{font-size:10px;margin:7px 0 0}
+@media(max-width:600px){header{padding:14px 15px}header small{letter-spacing:1.5px;font-size:9px}h1{font-size:23px;margin-top:2px}main{padding-top:12px}.cfo-dashboard{gap:10px}.cfo-dashboard .card,.cfo-dashboard .cfo-panel{padding:13px}.cfo-dashboard .cfo-hero{padding:14px}.cfo-dashboard-heading small{font-size:11px}.cfo-hero-reserve{font-size:12px}}
+
+/* Compact accessible privacy toggle */
+#privacyToggle{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:8px;color:#fff;background:#ffffff16;border:1px solid #ffffff50;border-radius:12px;flex-shrink:0;position:relative;z-index:2}#privacyToggle svg{width:24px;height:24px;display:block}#privacyToggle[data-hidden="false"] .privacy-slash{display:none}#privacyToggle:focus-visible{outline:2px solid #b9f4e3;outline-offset:3px}
+
+/* Universal UI4: separate movement history and entry */
+.movement-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.movement-heading h2{margin:0;color:#142d40;font-size:19px}.movement-heading small{font-size:11px;color:#5d7180}
+.new-movement .quickform{gap:12px}.new-movement .quicktypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.new-movement .quicktypes button{min-height:44px;font-size:12px;padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
+.new-movement .quickamount{background:#102b40;border-radius:16px;padding:16px;color:#fff}
+.new-movement .quickamount label{color:#c4d5e2;font-weight:600}.new-movement .quickamount input{background:#244358;color:white;border:1px solid #547084;max-width:100%;font-size:34px;padding:10px}
+.new-movement .quickamount input::placeholder{color:#a7bac9}
+.new-movement .quickchips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.new-movement .quickchips button{font-size:12px;min-height:46px;padding:8px 4px;overflow-wrap:anywhere}
+.new-movement select,.new-movement input:not(#qamount){min-height:44px}
+.movement-optional{border-top:1px solid #dfe7ed;padding:8px 0}.movement-optional>summary{cursor:pointer;min-height:36px;font-size:13px;font-weight:650;color:#526577}.movement-optional label{margin-top:8px}
+.movement-save{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}.movement-save button{min-height:48px;padding:9px 5px}
+#quickFeedback:not(:empty),.movement-success{padding:9px 12px;color:#087b70;background:#e4f4ef;border-radius:10px;font-size:13px}
+.movement-history #filterMonth{margin-bottom:5px}.movement-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+.movement-totals{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;background:#eff5f7;border-radius:10px;margin:12px 0;padding:10px;font-size:12px}
+.movement-day{font-size:12px;color:#526577;margin:16px 0 2px;padding:7px 0;border-bottom:1px solid #e1e9ed}
+.movement-row{display:flex;align-items:flex-start;gap:9px;padding:12px 0;border-bottom:1px solid #e7eef1}
+.movement-symbol{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e7edf5;color:#415c73;font-weight:800}.movement-symbol.expense{background:#fbeceb;color:#a84850}.movement-symbol.income{background:#e2f4ed;color:#087b70}
+.movement-text{flex:1;min-width:0;overflow-wrap:anywhere}.movement-text strong{font-size:14px}.movement-text small{display:block;color:#607689;font-size:11px;margin-top:3px}
+.movement-right{min-width:0;text-align:right}.movement-right>strong{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.movement-right details{font-size:11px;margin-top:5px}.movement-right summary{cursor:pointer;color:#526577;padding:5px 0}.movement-right button{font-size:11px;padding:8px}
+.movement-history>button:last-child{margin-top:12px;width:100%}
+@media(max-width:380px){.new-movement .quicktypes button{font-size:11px}.movement-row{gap:6px}.movement-symbol{width:28px;height:28px}.movement-right>strong{font-size:12px}}
+
+/* Universal UI5: quick input refinement */
+.new-movement .quickform{gap:9px}
+.new-movement .quickfavhead{margin:0;gap:8px}.new-movement .quickfavorites{gap:5px}
+.new-movement .quickfavorite button{padding:9px;font-size:12px;min-height:40px}
+.new-movement .quickamount{padding:10px 12px}.new-movement .quickamount input{font-size:30px;padding:6px;max-width:100%}
+.new-movement .quickchips button{min-height:44px;padding:6px;gap:2px;line-height:1.2}
+.new-movement .category-mark{font-size:14px;line-height:1;color:inherit}
+.quick-account-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.quick-account-buttons button{flex:1 1 100px;min-height:44px;padding:8px;font-size:12px;overflow-wrap:anywhere;border:1px solid #dfe7ed}
+.quick-account-buttons button.selected{background:#e2f4ed;border-color:#087b70;color:#087b70}
+.account-picker{padding:5px 0;border-top:0}.account-picker>summary{min-height:30px;overflow-wrap:anywhere}
+.new-movement .movement-save{position:sticky;bottom:0;z-index:3;background:#fff;padding:8px 0;box-shadow:0 -4px 12px #fff}
+.new-movement .movement-save button[hidden],.new-movement [hidden]{display:none!important}
+.new-movement .movement-save:has(button[hidden]){grid-template-columns:1fr}
+.new-movement .save-favorite{margin-top:8px;min-height:44px;width:100%;font-size:12px}
+#favoriteEditor{background:#eff5f7;border-radius:12px;padding:10px}#favoriteEditor button{margin:6px 4px 0 0}
+#undoLast{margin-bottom:10px;color:#087b70;background:#e4f4ef;width:100%;min-height:44px}
+.movement-right details button{display:block;width:100%;min-height:38px;margin-top:3px}
+@media(max-width:600px){.new-movement{padding:14px}.new-movement .movement-save{bottom:calc(68px + env(safe-area-inset-bottom,0px))}.new-movement .quickamount input{font-size:28px}.movement-heading{margin-bottom:8px}}

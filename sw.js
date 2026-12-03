@@ -1,12 +1,12 @@
 // v2.4.5.1: network-first for online updates, offline cache fallback.
-const CACHE='family-cfo-v3-4-2-r1';
-const FILES=['./','./index.html','./style.css?v=3421','./app.js?v=3421','./js/ledger.js?v=3421','./js/forecast.js?v=3421','./js/migration.js?v=3421','./manifest.webmanifest','./icon.svg'];
+const CACHE='family-cfo-v4-0-0-stable';
+const FILES=['./','./index.html','./style.css?v=4009','./app.js?v=4009','./js/ledger.js?v=4009','./js/forecast.js?v=4009','./js/migration.js?v=4009','./js/analytics.js?v=4009','./js/analysis-ui.js?v=4009','./js/profile.js?v=4009','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
  
 });
 self.addEventListener('activate',event=>{
- event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))));
+ event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('family-cfo-')&&key!==CACHE).map(key=>caches.delete(key)))));
  
 });
 self.addEventListener('fetch',event=>{
